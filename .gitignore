@@ -1,0 +1,7 @@
+data/*.csv
+data/sample/*.csv
+archive/*.csv
+*.duckdb
+*.duckdb.wal
+INSTRUKSI-STUDI-KASUS-01.pdf
+.DS_Store
