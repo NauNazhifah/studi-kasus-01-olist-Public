@@ -142,6 +142,44 @@ ORDER BY 1;
 --           punya banyak item DAN satu review. Cek COUNT(*) di tiap langkah.
 -- ============================================================
 
+WITH seller_revenue AS (
+    SELECT seller_id, SUM(price) AS revenue, COUNT(DISTINCT order_id) AS n_orders
+    FROM order_items
+    GROUP BY seller_id
+),
+seller_orders AS (
+    SELECT seller_id, order_id
+    FROM order_items
+    GROUP BY seller_id, order_id
+),
+review_per_order AS (
+    SELECT order_id, AVG(review_score) AS review_score
+    FROM reviews
+    GROUP BY order_id
+),
+seller_rating AS (
+    SELECT so.seller_id,
+           COUNT(*) AS n_reviews,
+           AVG(r.review_score) AS avg_review
+    FROM seller_orders so
+    JOIN orders o           ON so.order_id = o.order_id
+    JOIN review_per_order r ON so.order_id = r.order_id
+    WHERE o.order_status = 'delivered'
+      AND o.order_delivered_customer_date IS NOT NULL
+    GROUP BY 1
+)
+SELECT
+    sr.seller_id,
+    ROUND(sr.revenue, 2) AS revenue,
+    sr.n_orders,
+    sra.n_reviews,
+    ROUND(sra.avg_review, 2) AS avg_review
+FROM seller_revenue sr
+JOIN seller_rating sra ON sr.seller_id = sra.seller_id
+WHERE sr.revenue >= 100000
+  AND sra.avg_review < 4.0
+  AND sra.n_reviews >= 20
+ORDER BY sr.revenue DESC;
 
 -- ============================================================
 -- Q7. Berapa persen pelanggan yang belanja lebih dari sekali?
@@ -150,6 +188,21 @@ ORDER BY 1;
 -- Petunjuk: ada dua kolom mirip: customer_id dan customer_unique_id.
 --           Baca dokumentasi dataset. Salah pilih = jawaban salah total.
 -- ============================================================
+
+-- customer_id dibuat per pesanan (99441 unik = jumlah baris), sedangkan
+-- customer_unique_id adalah identitas orangnya (96096 unik). Jadi hitung
+-- pelanggan memakai customer_unique_id. Tiap baris customers = satu pesanan.
+WITH per_customer AS (
+    SELECT customer_unique_id,
+           COUNT(*) AS n_orders
+    FROM customers
+    GROUP BY customer_unique_id
+)
+SELECT
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN n_orders > 1 THEN 1 ELSE 0 END) AS repeat_customers,
+    ROUND(100.0 * SUM(CASE WHEN n_orders > 1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS pct_repeat
+FROM per_customer;
 
 
 -- ============================================================

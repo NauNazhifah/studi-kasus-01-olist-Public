@@ -64,18 +64,23 @@ Tulis 3–5 kalimat. Wajib menjawab: kebocoran terbesar apa, berapa nilainya, da
 ## Q6. Seller revenue tinggi, rating jeblok
 
 **Query:** `queries.sql` — Q6
-**Hasil:**
-**Jadi apa:**
-**Keterbatasan:**
+**Hasil:** Dengan filter revenue ≥ R$ 100.000, rata-rata review < 4,0, dan minimal 20 review, ada **3 seller** yang lolos:
+- `4a3ca9315b744ce9f8e9374361493884` — revenue R$ 200.472,92; 1.806 order; 1.753 review; rata-rata **3,85**
+- `7c67e1448b00f6e969d365cea6b010ab` — revenue R$ 187.923,89; 982 order; 967 review; rata-rata **3,50**
+- `6560211a19b47992c3666cc44a7e94c0` — revenue R$ 123.304,83; 1.854 order; 1.805 review; rata-rata **3,98**
+
+Rata-rata review seluruh dataset adalah **4,09**, jadi ketiganya jelas di bawah rata-rata. Total revenue ketiga seller ± R$ 511.701.
+**Jadi apa:** `7c67e...` prioritas utama: rating terendah (3,50) padahal omzetnya hampir R$ 188 ribu — masalah kualitas paling akut. `4a3ca...` omzet terbesar di daftar (R$ 200 ribu) dengan rating 3,85, jadi dampak finansial terbesar bila pelanggan kabur. `65602...` rating 3,98 hanya sedikit di bawah 4,0, tetapi volumenya besar (1.805 review) sehingga perbaikan kecil pun menyentuh banyak pelanggan. Ketiganya wajib diaudit kualitas: cek review negatif, waktu kirim, dan apakah masalahnya keterlambatan (bandingkan dengan pola Q4–Q5).
+**Keterbatasan:** Ambang 100.000 / 4,0 / 20 bersifat subjektif dan mengubah daftar bila digeser. Sebanyak 1.278 order melibatkan lebih dari satu seller, jadi satu order bisa dihitung untuk beberapa seller; hitungan di sini unik per pasangan seller–order, bukan per order global. Review melekat pada level order, bukan item/seller, sehingga seller lain dalam order yang sama ikut terkena nilai yang sama. Revenue = `price` tanpa `freight_value`, bukan profit; hanya order `delivered` yang punya tanggal sampai; periode 2016-09 s.d. 2018-10.
 
 ---
 
 ## Q7. Pelanggan yang belanja lebih dari sekali
 
 **Query:** `queries.sql` — Q7
-**Hasil:**
-**Jadi apa:**
-**Keterbatasan:**
+**Hasil:** Dari **96.096 pelanggan unik**, hanya **2.997 (3,12%)** yang belanja lebih dari sekali; **93.099 (96,88%)** hanya sekali. Catatan penting: `customer_id` ada 99.441 (satu per pesanan), jadi menghitung "pelanggan" wajib memakai `customer_unique_id` — kalau pakai `customer_id`, semua dianggap beli sekali (0% repeat).
+**Jadi apa:** Retensi sangat rendah — hampir seluruh pelanggan adalah pembeli sekali. Ini peluang besar untuk program pembelian ulang/loyalitas, tetapi juga wajar untuk marketplace: banyak orang datang lewat pencarian untuk satu kebutuhan. Fokus awal sebaiknya pada pembeli yang sudah puas (review tinggi) agar mau kembali, karena biaya menarik pelanggan baru jauh lebih mahal daripada mempertahankan yang ada.
+**Keterbatasan:** `customer_unique_id` adalah identitas buatan Olist; bisa keliru bila ada data pelanggan yang sama tercatat berbeda (atau sebaliknya). Definisi "belanja" = punya pesanan apa pun di tabel orders; order yang di-cancel tetap terhitung. Periode 2016-09 s.d. 2018-10, dan bagian awal/akhir periode tidak lengkap sehingga angka repeat cenderung bias turun.
 
 ---
 
