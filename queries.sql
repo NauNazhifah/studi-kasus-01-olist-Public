@@ -212,6 +212,17 @@ FROM per_customer;
 -- Petunjuk: satu order bisa punya beberapa baris pembayaran (payment_sequential).
 -- ============================================================
 
+-- Dominan diukur dari jumlah order unik per metode. COUNT(*) akan menghitung
+-- baris (bisa dobel bila satu order bayar beberapa kali), jadi dipakai
+-- COUNT(DISTINCT order_id). Catatan: satu order bisa punya >1 payment_type.
+SELECT
+    payment_type,
+    COUNT(DISTINCT order_id),
+    AVG(payment_value)
+FROM payments
+GROUP BY payment_type
+ORDER BY COUNT(DISTINCT order_id) DESC;
+
 
 -- ============================================================
 -- Q9. Kategori mana yang ongkirnya > 30% dari harga produk?
