@@ -87,10 +87,15 @@ Rata-rata review seluruh dataset adalah **4,09**, jadi ketiganya jelas di bawah 
 ## Q8. Metode pembayaran dominan
 
 **Query:** `queries.sql` — Q8
-**Hasil:**
-**Jadi apa:**
-**Keterbatasan:**
+**Hasil:** Metode pembayaran paling dominan adalah `Credit_card` dengan 76.505 order (rata-rata R$ 163,32). Berikutnya boleto (19.784 order, rata-rata R$ 145,03), lalu voucher (3.866 order, rata-rata R$ 65,70). Debit card memiliki 1.528 order (R$ 142,57), sedangkan not_defined hanya 3 order (R$ 0,00).
 
+**Jadi apa:** `Credit_card` memimpin baik dari jumlah order maupun rata-rata nilai pembayaran, artinya metode ini menjadi pilihan utama pelanggan Olist dan memiliki nilai pembayaran rata-rata tertinggi. Sementara voucher punya rata-rata paling kecil (R$ 65,70), kemungkinan karena voucher digunakan untuk pembayaran bernilai lebih kecil atau sebagai bagian dari pembayaran. Jadi Olist sebaiknya menjaga kemudahan dan keandalan pembayaran menggunakan `Credit_card`, tetap menyediakan boleto sebagai alternatif penting, serta mengevaluasi penggunaan voucher agar manfaatnya bagi transaksi lebih jelas.
+
+**Keterbatasan:**
+- Satu order dapat menggunakan lebih dari satu metode pembayaran, sehingga order yang sama bisa terhitung dalam beberapa kelompok.
+- `AVG(payment_value)` menghitung rata-rata per baris pembayaran, bukan total pembayaran per order.
+- Metode not_defined hanya memiliki 3 order dengan rata-rata R$ 0,00, sehingga datanya terlalu sedikit untuk dijadikan dasar kesimpulan.
+- Periode data hanya mencakup September 2016 hingga Oktober 2018, sehingga hasil analisis belum tentu mencerminkan pola pembayaran pelanggan pada periode setelahnya dan tidak dapat langsung menggambarkan kondisi Olist saat ini.
 ---
 
 ## Q9. Kategori dengan ongkir > 30% harga
